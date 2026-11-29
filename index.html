@@ -136,7 +136,7 @@
 <body>
 <div id="app"></div>
 
-<script src="programme.js?v=26"></script>
+<script src="programme.js?v=27"></script>
 <script>
 /* =================== state =================== */
 const app = document.getElementById('app');
@@ -345,7 +345,9 @@ function screenArchive(key){
         return `<div class="card"><h2>${e.name}</h2><p class="clinical">${e.clinical}</p>
           <p class="big-note">${e.sets} sets &middot; ${e.reps}${e.perSide?' each side':''}</p>
           ${e.band ? `<p class="big-note">${bandChip(e)} &middot; ${e.bandNote}</p>` : ''}
-          <ol class="steps">${exerciseInstructions(e).map(t=>`<li>${t}</li>`).join('')}</ol>
+          ${(e.perSide ? ['Left', 'Right'] : ['']).map(side=>`
+            ${side ? `<h3>${e.sideLabel || 'Working leg'}: ${side}</h3>` : ''}
+            <ol class="steps">${exerciseInstructions(e, side).map(t=>`<li>${t}</li>`).join('')}</ol>`).join('')}
           ${e.note ? `<p class="big-note">${e.note}</p>` : ''}</div>`;
       }).join('') : archived.map(([k,s])=>`<button class="sec" onclick="screenArchive('${k}')">${s.title}</button>`).join('')}
     </div>
@@ -420,7 +422,7 @@ function screenBlock(st){
           <div style="flex:1">${b}</div>
           <div style="color:var(--dim)">8</div>
         </div>`).join('')}
-      <div class="card"><div class="big-note">${BANDS[e.band].label}, ${e.bandNote.toLowerCase()}. Only the ${st.side.toLowerCase()} foot moves. The other stays planted. Keep tension on the band throughout.</div></div>
+      <div class="card"><div class="big-note">${BANDS[e.band].label}, ${e.bandNote.toLowerCase()}. Move your ${st.side.toLowerCase()} foot. Keep your ${otherLeg(st.side).toLowerCase()} foot planted. Keep tension on the band throughout.</div></div>
     </div>
     <button class="big" onclick="next()">Done &mdash; 8 ${dir.toLowerCase()}
       <small>${last ? (nextBlockLabel()) : 'next: '+e.blocks[st.blockNo+1].toLowerCase()}</small></button>`;

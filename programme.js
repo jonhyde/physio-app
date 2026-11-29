@@ -26,8 +26,8 @@ const EXERCISES = {
     steps: [
       'Fabric loop just above your ankles, feet shoulder width apart.',
       'Bend down into a half squat, deep enough to put tension in the band.',
-      'Stay down at that height and step sideways, eight steps.',
-      'Then step eight the other way, back where you started.',
+      'Stay at that height. Step to your right with your right foot and bring your left foot in. Repeat for eight steps.',
+      'To go back, lead with your left foot and bring your right foot in. Repeat for eight steps.',
       'Keep your chest up. Do not let the band drag your knees together.'
     ]
   },
@@ -55,13 +55,16 @@ const EXERCISES = {
     sets: 3, reps: 12, perSide: true, groupBySide: true,
     tempo: 'Slow on the way back in',
     say: 'Standing leg lifts to the side. Take the leg out to the side, then bring it slowly back in. Twelve reps.',
-    steps: [
-      'Band looped around the ankle of the working leg, knotted in the door on your OTHER side.',
-      'Stand on the free leg, hands on hips, chest tall.',
-      'Lift the banded leg just off the floor and slightly in front of you.',
-      'Take it out to the side, away from the door, knee slightly bent.',
-      'Bring it slowly back in, resisting the band. That slow return is the work.'
-    ]
+    sideLabel: 'Leg lifting',
+    stepsForSide: leg => {
+      const side = leg.toLowerCase();
+      const opposite = leg === 'Left' ? 'right' : 'left';
+      return [
+        `Stand with the door on your ${opposite}. Loop the band around your ${side} ankle and anchor it at ankle height.`,
+        `Stand on your ${opposite} leg with your hands on your hips. Lift your ${side} foot slightly off the floor and put it just in front of you.`,
+        `Move your ${side} leg out to the ${side} with the knee slightly bent. Slowly bring it back in against the pull of the band.`
+      ];
+    }
   },
 
   hip_lifts: {
@@ -91,13 +94,16 @@ const EXERCISES = {
     tempo: 'Quick and sharp',
     say: 'Standing band steps. Quick steps, eight each direction.',
     blocks: ['Out to the side', 'At an angle behind you', 'Straight back behind you'],
-    steps: [
-      'Fabric loop around your ankles. Stand tall, keep the band under tension.',
-      'Only one foot moves. The other stays planted.',
-      'Step it out and back in, eight times, for each of the three directions.',
-      'Then swap feet and do all three again.',
-      'Quick, sharp steps. This one is meant to be fast.'
-    ]
+    sideLabel: 'Foot moving',
+    stepsForSide: leg => {
+      const side = leg.toLowerCase();
+      const opposite = leg === 'Left' ? 'right' : 'left';
+      return [
+        `Put the fabric band around both ankles and stand tall.`,
+        `Keep your ${opposite} foot planted. With your ${side} foot, take eight quick steps out and back in each direction: to the side, diagonally back and straight back.`,
+        `Keep tension on the band as your ${side} foot comes back in.`
+      ];
+    }
   },
 
   squats: {
@@ -123,14 +129,16 @@ const EXERCISES = {
     sets: 3, reps: 12, perSide: true, groupBySide: true,
     tempo: 'Controlled',
     say: 'Single leg mini squats. Twelve small squats. Push out against the band the whole time.',
-    steps: [
-      'Band around the knee of the working leg, knotted in the door on your OTHER side.',
-      'Feet together, hands on hips.',
-      'Weight on the banded leg, lift the other foot just off the floor.',
-      'Bend the standing knee a small way only, about a quarter down.',
-      'Push back up through your heel.',
-      'The band pulls your knee inwards. Push out against it the whole time, down and up.'
-    ]
+    sideLabel: 'Standing leg',
+    stepsForSide: leg => {
+      const side = leg.toLowerCase();
+      const opposite = leg === 'Left' ? 'right' : 'left';
+      return [
+        `Stand with the door on your ${opposite}. Put the band around your ${side} knee and anchor it at knee height.`,
+        `Put your hands on your hips. Stand on your ${side} leg and lift your ${opposite} foot just off the floor.`,
+        `Bend your ${side} knee a little, then push through your ${side} heel to stand. Keep pressing your ${side} knee out against the band as you lower and rise.`
+      ];
+    }
   },
 
   split_squats: {
@@ -140,13 +148,17 @@ const EXERCISES = {
     sets: 3, reps: 10, perSide: true, groupBySide: true,
     tempo: 'Controlled',
     say: 'Split squats. Banded leg in front. Ten reps. Keep pushing out against the band.',
-    steps: [
-      'Band around the knee of the working leg, knotted in the door on your OTHER side.',
-      'The banded leg goes IN FRONT. Step the other foot back into a split stance.',
-      'Chest tall. Bend both knees and lower straight down.',
-      'Push up through your front heel and your back toes.',
-      'Keep pushing out against the band throughout.'
-    ]
+    sideLabel: 'Front leg',
+    stepsForSide: leg => {
+      const side = leg.toLowerCase();
+      const opposite = leg === 'Left' ? 'right' : 'left';
+      return [
+        `Stand with the door on your ${opposite}. Put the band around your ${side} knee and anchor it at knee height.`,
+        `Put your ${side} foot in front and step your ${opposite} foot back.`,
+        `Keep your chest tall. Bend both knees to lower straight down. Push through your ${side} heel and your ${opposite} toes to rise.`,
+        `Keep pressing your ${side} knee out against the band.`
+      ];
+    }
   },
 
   /* ---------------- REHAB C ---------------- */
@@ -190,12 +202,16 @@ const EXERCISES = {
     band: 'loop', bandNote: 'Around your thighs, just above your knees',
     sets: 3, reps: 10, perSide: true, groupBySide: true, restSeconds: 30,
     sideLabel: 'Knee lifting', tempo: 'Slow and controlled',
-    stepsForSide: leg => [
-      'Put the exercise band around your thighs, just above your knees.',
-      'Get onto all fours, hands below your shoulders and knees below your hips.',
-      `Keeping your ${leg.toLowerCase()} knee bent, lift it out to the side, then lower it back slowly.`,
-      'Keep tension on the band throughout. Avoid twisting your hips or upper body.'
-    ]
+    stepsForSide: leg => {
+      const lifting = leg.toLowerCase();
+      const supporting = leg === 'Left' ? 'right' : 'left';
+      return [
+        'Put the exercise band around your thighs, just above your knees.',
+        'Get onto all fours, hands below your shoulders and knees below your hips.',
+        `Keep your ${supporting} knee on the floor. Keep your ${lifting} knee bent as you lift it out to the ${lifting}, then lower it slowly.`,
+        'Keep tension on the band and your hips facing the floor.'
+      ];
+    }
   },
   short_lever_copenhagen: {
     name: 'Supported side plank — bottom knee lifts', clinical: 'Short lever Copenhagen',
@@ -227,7 +243,8 @@ const REHAB_PROGRAMME = {
     steps: [
       'Stand with your feet shoulder width apart, head up and chest tall.',
       'Place the band just above your ankles and bend into a half squat with tension in the band.',
-      'Stay in the half squat. Take two steps to your right, then two steps back to your left. Repeat four times for eight steps each way.',
+      'To go right, step out with your right foot and bring your left foot in. Do that twice.',
+      'To go back left, step out with your left foot and bring your right foot in. Do that twice. Repeat the whole sequence four times for eight steps each way.',
       'Keep your chest tall and keep tension on the band as each foot comes back in.'
     ]
   },
@@ -235,12 +252,15 @@ const REHAB_PROGRAMME = {
     name: 'Bench side plank with leg lift', clinical: 'Short lever Copenhagen',
     sets: 3, reps: 10, perSide: true, groupBySide: true, restSeconds: 30,
     tempo: 'Slow and controlled', sideLabel: 'Bottom leg moving',
-    steps: [
-      'Lie on your side with your elbow below your shoulder. Keep your bottom leg straight beneath the bench and rest your bent top leg on the bench.',
-      'Push through your arm to lift your body into a straight line from your supported knee to your shoulder.',
-      'Hold that position while you lift your bottom leg towards the underside of the bench, then lower it.',
-      'Keep your hips facing forward throughout.'
-    ],
+    stepsForSide: leg => {
+      const side = leg.toLowerCase();
+      const opposite = leg === 'Left' ? 'right' : 'left';
+      return [
+        `Lie on your ${side} side with your ${side} elbow below your shoulder. Keep your ${side} leg straight underneath the bench and rest your bent ${opposite} leg on the bench.`,
+        `Push through your ${side} arm and lift your hips until your body forms a straight line from your supported ${opposite} knee to your shoulder.`,
+        `Hold there while you lift your ${side} leg towards the underside of the bench and lower it. Keep your hips facing forward.`
+      ];
+    },
     note: 'Use a bench at the gym. Move slowly and with control.'
   },
   split_stance_rotation: {
@@ -273,13 +293,16 @@ const REHAB_PROGRAMME = {
     band: 'loop', bandNote: 'Around your thighs, just above your knees',
     sets: 3, reps: 10, perSide: true, groupBySide: true, restSeconds: 30,
     tempo: 'Slow and controlled', sideLabel: 'Standing leg',
-    steps: [
-      'Put the band around your thighs just above your knees. Stand facing away from the wall with your head up and chest tall.',
-      'Shift your weight onto your standing leg. Bend the other knee to 90 degrees and put the sole of that foot against the wall.',
-      'Hinge forward slightly at the hips and soften your standing knee.',
-      'Keep the outside of your foot against the wall as you move your raised leg away from your standing leg, then return it to the start.',
-      'Keep your hips facing forwards.'
-    ],
+    stepsForSide: leg => {
+      const side = leg.toLowerCase();
+      const opposite = leg === 'Left' ? 'right' : 'left';
+      return [
+        `Put the band just above both knees and stand with your back to the wall.`,
+        `Put your weight on your ${side} leg. Bend your ${opposite} knee to 90 degrees and put the sole of your ${opposite} foot against the wall.`,
+        `Lean slightly forward from your hips and soften your ${side} knee.`,
+        `Keep the outside of your ${opposite} foot against the wall. Move your ${opposite} knee out to the ${opposite}, then bring it back slowly. Keep your hips facing forward.`
+      ];
+    },
     note: 'Use heavy resistance. Move slowly and with control, pivot on your toes against the wall and keep your weight over the standing leg.'
   },
   lateral_step_down: {
