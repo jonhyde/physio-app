@@ -136,7 +136,7 @@
 <body>
 <div id="app"></div>
 
-<script src="programme.js?v=24"></script>
+<script src="programme.js?v=26"></script>
 <script>
 /* =================== state =================== */
 const app = document.getElementById('app');
@@ -256,10 +256,13 @@ function next(){ go(idx+1); }
 
 /* =================== screens =================== */
 
+let homeSessionOverride = null;
+
 function screenToday(){
   const d=new Date();
   const upcoming=scheduledSession(d);
-  const {key}=upcoming;
+  const key=homeSessionOverride ?? upcoming.key;
+  const otherKey=key==='A' ? 'B' : 'A';
   const fmt=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
 
   const s=SESSIONS[key];
@@ -288,6 +291,7 @@ function screenToday(){
       </div>
     </div>
     <button class="big watch-start" onclick="start('${key}')">${upcoming.today ? 'Start session' : 'Start next session early'}<br>Siri, Start Physio</button>
+    <button class="sec" onclick="homeSessionOverride='${otherKey}'; screenToday()">Switch to ${SESSIONS[otherKey].title}</button>
     <button class="sec" onclick="shorter('${key}')">Choose exercises</button>`;
 }
 
@@ -308,7 +312,7 @@ function shorter(key){
     app.innerHTML=topbar('Choose exercises','') + `
       <div class="scroll">
         <h1>Pick your exercises</h1>
-        <p class="lede">Choose two, three or all four.</p>
+        <p class="lede">${session.order.length === 2 ? 'Select both exercises to start.' : 'Choose at least two exercises.'}</p>
         <div class="card">${session.order.map((id,i)=>{
           const e=EXERCISES[id];
           return `<div class="chk" role="checkbox" tabindex="0" aria-checked="${chosen.has(id)}"
@@ -335,18 +339,18 @@ function screenArchive(key){
   app.innerHTML = topbar('Archive','') + `
     <div class="scroll">
       <h1>${selected ? selected.title : 'Archived programmes'}</h1>
-      <p class="lede">Saved for reference. Your daily programme is Rehab C.</p>
+      <p class="lede">Saved for reference.</p>
       ${selected ? selected.order.map(id=>{
         const e=EXERCISES[id];
         return `<div class="card"><h2>${e.name}</h2><p class="clinical">${e.clinical}</p>
           <p class="big-note">${e.sets} sets &middot; ${e.reps}${e.perSide?' each side':''}</p>
           ${e.band ? `<p class="big-note">${bandChip(e)} &middot; ${e.bandNote}</p>` : ''}
-          <ol class="steps">${e.steps.map(t=>`<li>${t}</li>`).join('')}</ol>
+          <ol class="steps">${exerciseInstructions(e).map(t=>`<li>${t}</li>`).join('')}</ol>
           ${e.note ? `<p class="big-note">${e.note}</p>` : ''}</div>`;
       }).join('') : archived.map(([k,s])=>`<button class="sec" onclick="screenArchive('${k}')">${s.title}</button>`).join('')}
     </div>
     ${selected ? `<button class="sec" onclick="screenArchive()">Back to archive</button>` : ''}
-    <button class="big" onclick="render()">Back to Rehab C</button>`;
+    <button class="big" onclick="render()">Back to home</button>`;
 }
 
 function start(key, order){
@@ -474,7 +478,7 @@ function screenSwap(st){
     <div class="scroll">
       <p class="kicker">That leg is finished</p>
       <h1>Swap to your ${st.to.toLowerCase()} leg</h1>
-      <p class="lede">No timer running. ${sessionKey==='C' ? 'Change position to work the other side.' : 'Re-anchor the band and turn round so the door is on your other side.'}</p>
+      <p class="lede">No timer running. Set up to work the other side.</p>
       ${e.band?`<div class="card" style="border-color:${BANDS[e.band].colour}">
         <p class="kicker" style="color:${BANDS[e.band].colour}">${BANDS[e.band].label}</p>
         <div class="big-note">${e.bandNote}</div></div>`:''}
@@ -487,6 +491,7 @@ function screenFinish(){
   const mins = startedAt ? Math.max(1, Math.round((Date.now()-startedAt)/60000)) : null;
   say('Finished.');
   LS.set('last', {key:sessionKey, at:Date.now()});
+  homeSessionOverride=null;
 
   app.innerHTML = topbar('Done','') + `
     <div class="scroll">
@@ -583,7 +588,7 @@ function screenSettings(){
       </div>
       <div class="card">
         <p class="kicker">Programme</p>
-        <div class="big-note">Rehab C every day. Rehab A and B are archived for reference.
+        <div class="big-note">Rehab A and B alternate every other day.
         All sets on one side before swapping. ${CONFIG.leadingLeg} leg leads.</div>
         <button class="sec" onclick="screenArchive()">Archived programmes</button>
       </div>

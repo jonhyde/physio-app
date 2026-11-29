@@ -43,6 +43,6 @@ Key constraints, all learned the hard way:
 
 Rehab A and Rehab B alternate every other day, starting with Rehab A on
 12 November 2026. Rest days show the next scheduled session. Starting a session
-early or missing one does not change the calendar. Each workout contains four
-exercises. Rehab C and the August versions of A and B are available in Settings
-under Archived programmes.
+early or missing one does not change the calendar. Use the home screen to switch
+sets for a workout. Each set contains four exercises. Rehab C and the August
+versions of A and B are available in Settings under Archived programmes.

@@ -223,12 +223,12 @@ const REHAB_PROGRAMME = {
   crab_walks: {
     name: 'Sideways band walks', clinical: 'Crab walks with an exercise band around ankles',
     band: 'loop', bandNote: 'Just above your ankles',
-    sets: 3, reps: 8, restSeconds: 30, tempo: 'Controlled',
+    sets: 3, reps: '8 steps each way', restSeconds: 30, tempo: 'Controlled',
     steps: [
       'Stand with your feet shoulder width apart, head up and chest tall.',
       'Place the band just above your ankles and bend into a half squat with tension in the band.',
-      'Stay in the half squat as you step sideways, then walk back in the opposite direction.',
-      'Keep your chest tall and resist the band pulling your leg across as you step.'
+      'Stay in the half squat. Take two steps to your right, then two steps back to your left. Repeat four times for eight steps each way.',
+      'Keep your chest tall and keep tension on the band as each foot comes back in.'
     ]
   },
   bench_copenhagen: {
@@ -244,14 +244,19 @@ const REHAB_PROGRAMME = {
     note: 'Use a bench at the gym. Move slowly and with control.'
   },
   split_stance_rotation: {
-    name: 'Split-stance hip turns', clinical: 'Split stance standing hip internal rotations against a cable',
+    name: 'Split-stance hip turns', clinical: 'Split stance standing hip internal rotations against a band',
     sets: 3, reps: 10, perSide: true, groupBySide: true, restSeconds: 30,
     tempo: 'Controlled', sideLabel: 'Front leg',
-    steps: [
-      'Stand side-on to a cable machine or resistance band in a split stance, with your outside leg in front.',
-      'Hold the cable or band with your outside hand.',
-      'Pull against the resistance by turning your hips towards your front leg. Drive the turn from your hips and feel the glutes in your front leg work.'
-    ]
+    stepsForSide: leg => {
+      const front = leg.toLowerCase();
+      const back = leg === 'Left' ? 'right' : 'left';
+      return [
+        `Stand side-on with the door on your ${back}. Put your ${front} foot forward and your ${back} foot back.`,
+        `Hold the door-anchored band in your ${front} hand.`,
+        `Turn your hips towards your front ${front} leg against the pull of the band.`
+      ];
+    },
+    note: 'Check the anchor height and how far to turn against your physio’s demonstration.'
   },
   leg_press: {
     name: '45-degree leg press', clinical: '45 degree leg press',
@@ -281,11 +286,15 @@ const REHAB_PROGRAMME = {
     name: 'Side step-down with heel tap', clinical: 'Lateral step down with heel tap',
     sets: 3, reps: 10, perSide: true, groupBySide: true, restSeconds: 30,
     tempo: 'Slow and controlled lowering', sideLabel: 'Leg on the step',
-    steps: [
-      'Stand tall on the edge of a step and shift your weight onto one foot. Hold the other foot in the air beside the step.',
-      'Keep your chest tall and bend your standing knee until your free heel touches the floor.',
-      'Push through the foot on the step to stand up again. Keep your hips level and your standing knee neutral throughout.'
-    ],
+    stepsForSide: leg => {
+      const standing = leg.toLowerCase();
+      const free = leg === 'Left' ? 'right' : 'left';
+      return [
+        `Put your ${standing} foot on the edge of the step. Let your ${free} foot hang beside it.`,
+        `Bend your ${standing} knee slowly until your ${free} heel lightly taps the floor. Keep your hips level.`,
+        `Push through your ${standing} foot on the step to stand tall again.`
+      ];
+    },
     note: 'Use the edge of the step so you can lower straight down. Keep your pelvis steady. Hold a weight or wear a heavy backpack and adjust the weight as appropriate.'
   },
   standing_adduction: {
@@ -293,12 +302,16 @@ const REHAB_PROGRAMME = {
     band: 'loop', bandNote: 'Just above your ankle, anchored at ankle height on the same side',
     sets: 3, reps: 10, perSide: true, groupBySide: true, restSeconds: 30,
     tempo: 'Slow and controlled',
-    steps: [
-      'Stand with your feet hip width apart, head up and chest tall. Put the band just above the working ankle and anchor it at ankle height on that same side.',
-      'Put your hands on your hips, shift your weight onto the unbanded leg and lift the banded foot off the floor.',
-      'Keep your chest upright and your moving knee slightly bent. Draw the banded leg inwards, then slowly resist the pull as you return it outwards.'
-    ],
-    note: 'Use a heavy band or cable resistance. Squeeze your inner thigh at the end of the inward movement.'
+    sideLabel: 'Leg with the band',
+    stepsForSide: leg => {
+      const moving = leg.toLowerCase();
+      const standing = leg === 'Left' ? 'right' : 'left';
+      return [
+        `Stand side-on with the door on your ${moving}. Put the band just above your ${moving} ankle and secure the other end at ankle height.`,
+        `Stand on your ${standing} leg. Lift your ${moving} foot just off the floor and keep that knee slightly bent.`,
+        `Bring your ${moving} foot towards your ${standing} foot, away from the door. Slowly let the band pull your ${moving} foot back towards the door. Keep your chest upright.`
+      ];
+    }
   },
   goblet_squat: {
     name: 'Kettlebell goblet squat', clinical: 'Goblet squat with a kettlebell',
@@ -314,7 +327,7 @@ const REHAB_PROGRAMME = {
 Object.assign(EXERCISES, REHAB_PROGRAMME);
 
 const SESSIONS = {
-  A: { title: 'Rehab A', order: ['crab_walks','bench_copenhagen','split_stance_rotation','leg_press'] },
+  A: { title: 'Rehab A', order: ['crab_walks','hip_lifts','split_stance_rotation','squats'] },
   B: { title: 'Rehab B', order: ['wall_fire_hydrant','lateral_step_down','standing_adduction','goblet_squat'] },
   C: { title: 'Rehab C', archived: true, order: ['kneeling_side_plank','single_leg_bridge','fire_hydrant','short_lever_copenhagen'] },
   oldA: { title: 'Rehab A (August 2026)', archived: true, order: ['sideways_walks','standing_side_lifts','squats','hip_lifts'] },
