@@ -1,8 +1,8 @@
 /* Cache-first service worker.
    BUMP THE VERSION whenever any cached file changes, or devices keep the old copy. */
-const CACHE = 'physio-v27';
+const CACHE = 'physio-v29';
 const ASSETS = [
-  './', './index.html', './programme.js?v=27',
+  './', './index.html', './programme.js?v=29',
   './manifest.webmanifest', './icon.svg',
   './voices.html', './test.html'
 ];

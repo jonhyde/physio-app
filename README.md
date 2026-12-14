@@ -41,8 +41,8 @@ Key constraints, all learned the hard way:
 
 ## Current programme
 
-Rehab A and Rehab B alternate every other day, starting with Rehab A on
-12 November 2026. Rest days show the next scheduled session. Starting a session
-early or missing one does not change the calendar. Use the home screen to switch
-sets for a workout. Each set contains four exercises. Rehab C and the August
-versions of A and B are available in Settings under Archived programmes.
+Rehab Home is the default every other day, using the existing schedule anchored
+to 12 November 2026. Rest days show the next scheduled session. Use the home
+screen to swap to Rehab Gym for a workout. Starting early, picking Gym or missing
+a session does not change the calendar. The earlier Rehab A, B and C programmes
+are available in Settings under Archived programmes.

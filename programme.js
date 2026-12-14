@@ -349,15 +349,135 @@ const REHAB_PROGRAMME = {
 };
 Object.assign(EXERCISES, REHAB_PROGRAMME);
 
+Object.assign(EXERCISES, {
+  band_bridge_hold: {
+    name: 'Bridge hold with a band', clinical: 'Isometric bridge with hip abduction',
+    sets: 1, reps: '3–5 holds', holdSeconds: 30, restSeconds: 30,
+    band: 'loop', bandNote: 'Around both thighs, just above your knees',
+    steps: [
+      'Lie on your back with both knees bent and both feet flat. Put the band around both thighs, just above your knees. Rest both hands flat on the floor by your sides.',
+      'Gently tighten your tummy and lift your pelvic floor. Slowly raise your hips until your shoulders, hips and knees form a straight line. Keep your head and shoulders on the floor.',
+      'Keep both feet planted and press both knees apart against the band. Hold for 30 seconds, keeping the band taut.',
+      'Bring both knees back in and slowly lower your hips. Try different foot and leg angles across the holds.'
+    ]
+  },
+  side_lying_band_hold: {
+    name: 'Side-lying leg lift hold', clinical: 'Isometric hip abduction in side lying',
+    sets: 1, reps: '3–5 holds', holdSeconds: 30, restSeconds: 30,
+    perSide: true, groupBySide: true, sideLabel: 'Leg lifting',
+    band: 'loop', bandNote: 'Around both legs at your knees',
+    stepsForSide: leg => {
+      const lifting = leg.toLowerCase();
+      const resting = leg === 'Left' ? 'right' : 'left';
+      return [
+        `Put the band around both legs at your knees. Lie on your ${resting} side with your ${lifting} leg above your ${resting} leg. Bend your ${resting} knee and rest your ${lifting} hand on the floor in front of you.`,
+        `Keep your hips facing forward and lift your straight ${lifting} leg against the band. Keep your ${resting} leg resting on the floor.`,
+        `Hold for 30 seconds, then slowly lower your ${lifting} leg. Try different foot and leg angles across the holds while keeping your hips facing forward.`
+      ];
+    }
+  },
+  knee_ball_squeeze: {
+    name: 'Ball squeeze between your knees', clinical: 'Isometric hip adduction in crook lying',
+    sets: 2, reps: 1, holdSeconds: 30, restSeconds: 30,
+    steps: [
+      'Lie on your back with both knees bent and both feet flat. Put a ball between your knees.',
+      'Keep your head, back and hips down. Squeeze the ball with both knees at about 60–70% of your maximum effort.',
+      'Hold for 30 seconds, then relax the squeeze.'
+    ]
+  },
+  ankle_ball_squeeze: {
+    name: 'Ball squeeze between your ankles', clinical: 'Isometric hip adduction lying on your back',
+    sets: 2, reps: 1, holdSeconds: 30, restSeconds: 30,
+    steps: [
+      'Put a ball between your ankles. Lie on your back with both legs straight.',
+      'Keep the rest of your body still. Squeeze the ball with both ankles at about 60–70% of your maximum effort.',
+      'Hold for 30 seconds, then relax the squeeze.'
+    ]
+  },
+  mini_reverse_lunge: {
+    name: 'Small backward lunge', clinical: 'Reverse lunge',
+    sets: 2, reps: 10, perSide: true, restSeconds: 30, sideLabel: 'Front leg',
+    stepsForSide: leg => {
+      const front = leg.toLowerCase();
+      const rear = leg === 'Left' ? 'right' : 'left';
+      return [
+        'Stand with both feet shoulder-width apart and both hands on your hips. Keep your head up and chest tall.',
+        `Keep your ${front} foot flat and take a small step straight back with your ${rear} foot. Touch your ${rear} toes lightly to the floor while keeping your weight on your ${front} foot.`,
+        `Bend your ${front} knee a little, keeping it lined up over your ${front} foot and your hips facing forward. Push through your ${front} heel to stand tall and bring your ${rear} foot back beside it.`
+      ];
+    }
+  },
+  curtsy_lunge: {
+    name: 'Curtsy lunge', clinical: 'Curtsy lunge with hands on hips',
+    sets: 2, reps: 10, perSide: true, restSeconds: 30, sideLabel: 'Front leg',
+    stepsForSide: leg => {
+      const front = leg.toLowerCase();
+      const rear = leg === 'Left' ? 'right' : 'left';
+      const clock = leg === 'Left' ? '7' : '5';
+      return [
+        'Stand with both feet shoulder-width apart and both hands on your hips. Keep your head up and chest tall.',
+        `Keep your ${front} foot flat and take most of your weight through it. Reach your ${rear} foot diagonally back across behind you towards ${clock} o’clock, with 12 straight ahead.`,
+        `Bend your ${front} knee until you feel the outside of your ${front} hip working or just starting to stretch. Keep your hips facing forward and your ${front} knee lined up over your ${front} foot.`,
+        `Press through your ${front} heel to stand tall and bring your ${rear} foot back beside it.`
+      ];
+    }
+  },
+  dumbbell_single_leg_deadlift: {
+    name: 'One-leg deadlift with a dumbbell', clinical: 'Single-leg Romanian deadlift',
+    sets: 2, reps: 10, perSide: true, restSeconds: 30, sideLabel: 'Standing leg',
+    stepsForSide: leg => {
+      const standing = leg.toLowerCase();
+      const opposite = leg === 'Left' ? 'right' : 'left';
+      return [
+        `Stand with both feet together and hold a 10 kg dumbbell in your ${opposite} hand. Shift your weight onto your ${standing} foot and lift your ${opposite} foot slightly off the floor.`,
+        `Keep your ${standing} knee slightly bent. Bend forward at your hips and send your ${opposite} leg back. Turn your upper body slightly towards your ${standing} foot as you lower the dumbbell towards it.`,
+        `Keep your ${standing} heel grounded and your ${standing} knee lined up over your foot. Lower only until the outside of your ${standing} hip feels like it is working or just starting to stretch.`,
+        `Drive your hips forward and stand tall a little more briskly, bringing your ${opposite} foot back beside your ${standing} foot.`
+      ];
+    }
+  },
+  slider_side_lunge: {
+    name: 'Side lunge with a sliding disc', clinical: 'Lateral lunge with a slide disc',
+    sets: 2, reps: 10, perSide: true, restSeconds: 30, sideLabel: 'Foot on the disc',
+    stepsForSide: leg => {
+      const sliding = leg.toLowerCase();
+      const planted = leg === 'Left' ? 'right' : 'left';
+      return [
+        `Put your ${sliding} foot on a sliding disc and keep your ${planted} foot flat on the floor. Put both hands on your hips and keep your chest up.`,
+        `Keep your weight on your ${planted} foot. Bend at your hips and your ${planted} knee while sliding your ${sliding} foot out to the ${sliding}. Keep your hips facing forward.`,
+        `Push through your ${planted} heel to stand tall. At the same time, actively pull your ${sliding} foot back in as if dragging it through sand. Feel the inside of your ${sliding} thigh doing the pulling.`
+      ];
+    }
+  },
+  weighted_split_squat: {
+    name: 'Split squat with a weight', clinical: 'Split squat with a barbell',
+    sets: 2, reps: 10, perSide: true, restSeconds: 30, sideLabel: 'Front leg',
+    equipmentLink: 'https://www.lifefitness.com/en-gb/catalog/strength-training/benches/life-fitness-smith-machine',
+    note: 'MoveHealth lists a 15 kg barbell. A dumbbell or Smith machine is also an option. Look for a rack with a bar that slides along two guide rails.',
+    stepsForSide: leg => {
+      const front = leg.toLowerCase();
+      const rear = leg === 'Left' ? 'right' : 'left';
+      return [
+        'For a barbell or Smith machine, set the bar across the back of your shoulders and grip it with both hands.',
+        `Set your ${front} foot flat in front and your ${rear} foot behind, with your ${rear} heel raised. Keep your chest tall and most of your weight on your ${front} foot.`,
+        `Bend both knees and lower slowly. Keep your ${front} knee lined up over your ${front} foot and your hips facing forward and centred.`,
+        `Press through your ${front} heel to stand back up slowly. Keep both feet in place for the next rep.`
+      ];
+    }
+  }
+});
+
 const SESSIONS = {
-  A: { title: 'Rehab A', order: ['crab_walks','hip_lifts','split_stance_rotation','squats'] },
-  B: { title: 'Rehab B', order: ['wall_fire_hydrant','lateral_step_down','standing_adduction','goblet_squat'] },
+  home: { title: 'Rehab Home', order: ['band_bridge_hold','side_lying_band_hold','knee_ball_squeeze','ankle_ball_squeeze'] },
+  gym: { title: 'Rehab Gym', order: ['mini_reverse_lunge','curtsy_lunge','dumbbell_single_leg_deadlift','slider_side_lunge','weighted_split_squat'] },
+  A: { title: 'Rehab A (November 2026)', archived: true, order: ['crab_walks','hip_lifts','split_stance_rotation','squats'] },
+  B: { title: 'Rehab B (November 2026)', archived: true, order: ['wall_fire_hydrant','lateral_step_down','standing_adduction','goblet_squat'] },
   C: { title: 'Rehab C', archived: true, order: ['kneeling_side_plank','single_leg_bridge','fire_hydrant','short_lever_copenhagen'] },
   oldA: { title: 'Rehab A (August 2026)', archived: true, order: ['sideways_walks','standing_side_lifts','squats','hip_lifts'] },
   oldB: { title: 'Rehab B (August 2026)', archived: true, order: ['standing_band_steps','forward_back_walks','single_leg_mini_squats','split_squats'] }
 };
 
-const SCHEDULE = { start: Date.UTC(2026, 10, 12), intervalDays: 2, order: ['A', 'B'] };
+const SCHEDULE = { start: Date.UTC(2026, 10, 12), intervalDays: 2, key: 'home' };
 
 function scheduledSession(date, afterToday = false) {
   const dayMs = 86400000;
@@ -368,7 +488,7 @@ function scheduledSession(date, afterToday = false) {
   const scheduledDay = SCHEDULE.start + slot * SCHEDULE.intervalDays * dayMs;
   const utcDate = new Date(scheduledDay);
   return {
-    key: SCHEDULE.order[slot % SCHEDULE.order.length],
+    key: SCHEDULE.key,
     date: new Date(utcDate.getUTCFullYear(), utcDate.getUTCMonth(), utcDate.getUTCDate()),
     today: scheduledDay === today
   };

@@ -136,7 +136,7 @@
 <body>
 <div id="app"></div>
 
-<script src="programme.js?v=27"></script>
+<script src="programme.js?v=29"></script>
 <script>
 /* =================== state =================== */
 const app = document.getElementById('app');
@@ -203,6 +203,11 @@ document.addEventListener('visibilitychange',()=>{
 /* =================== build the run =================== */
 function otherLeg(l){ return l==='Left' ? 'Right' : 'Left'; }
 
+function exerciseAmount(e){
+  if(!e.holdSeconds) return e.reps;
+  return e.reps === 1 ? `${e.holdSeconds}s` : `${e.reps.replace(' holds','')} × ${e.holdSeconds}s`;
+}
+
 function buildSteps(order){
   const out=[];
   order.forEach((id,i)=>{
@@ -228,6 +233,15 @@ function buildSteps(order){
           });
         });
         if(s<ex.sets) out.push({type:'rest', id, next:`Set ${s+1} of ${ex.sets}`});
+      }
+    }
+    else if(ex.perSide){
+      const firstSide=CONFIG.leadingLeg;
+      const secondSide=otherLeg(firstSide);
+      for(let s=1;s<=ex.sets;s++){
+        out.push({type:'set', id, setNo:s, side:firstSide, n:i+1, total:order.length, sideWithinSet:true, nextSide:secondSide});
+        out.push({type:'set', id, setNo:s, side:secondSide, n:i+1, total:order.length, sideWithinSet:true});
+        if(s<ex.sets) out.push({type:'rest', id, next:`Set ${s+1} of ${ex.sets}, ${ex.sideLabel.toLowerCase()}: ${firstSide}`});
       }
     }
     else{
@@ -262,14 +276,13 @@ function screenToday(){
   const d=new Date();
   const upcoming=scheduledSession(d);
   const key=homeSessionOverride ?? upcoming.key;
-  const otherKey=key==='A' ? 'B' : 'A';
+  const otherKey=key==='home' ? 'gym' : 'home';
   const fmt=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
 
   const s=SESSIONS[key];
   const rows=s.order.map(id=>{
     const e=EXERCISES[id];
-    const reps=typeof e.reps==='number'
-      ? `${e.sets}&times;${e.reps}${e.perSide?' ea':''}` : `${e.sets}&times;${e.reps}`;
+    const reps=`${e.sets} &times; ${exerciseAmount(e)}${e.perSide?' ea':''}`;
     const dot=e.band
       ? `<span class="dot" style="background:${BANDS[e.band].colour}"></span>`
       : `<span class="dot" style="background:transparent"></span>`;
@@ -292,7 +305,7 @@ function screenToday(){
     </div>
     <button class="big watch-start" onclick="start('${key}')">${upcoming.today ? 'Start session' : 'Start next session early'}<br>Siri, Start Physio</button>
     <button class="sec" onclick="homeSessionOverride='${otherKey}'; screenToday()">Switch to ${SESSIONS[otherKey].title}</button>
-    <button class="sec" onclick="shorter('${key}')">Choose exercises</button>`;
+    <button class="sec" onclick="chooseExercises()">Choose exercises</button>`;
 }
 
 function formatSessionDate(date){
@@ -304,33 +317,30 @@ function nextSessionText(){
   return `${SESSIONS[upcoming.key].title} on ${formatSessionDate(upcoming.date)}`;
 }
 
-function shorter(key){
-  const session=SESSIONS[key];
-  if(!session || session.archived) return;
-  const chosen=new Set();
-  const draw=()=>{
-    app.innerHTML=topbar('Choose exercises','') + `
-      <div class="scroll">
-        <h1>Pick your exercises</h1>
-        <p class="lede">${session.order.length === 2 ? 'Select both exercises to start.' : 'Choose at least two exercises.'}</p>
-        <div class="card">${session.order.map((id,i)=>{
-          const e=EXERCISES[id];
-          return `<div class="chk" role="checkbox" tabindex="0" aria-checked="${chosen.has(id)}"
-              onclick="window.__toggleExercise(${i})"
-              onkeydown="if(event.key===' ' || event.key==='Enter'){event.preventDefault();window.__toggleExercise(${i})}">
-            <div class="box ${chosen.has(id)?'on':''}">${chosen.has(id)?'&check;':''}</div>
-            <div class="nm">${e.name}</div></div>`;
-        }).join('')}</div>
-      </div>
-      <button class="big watch-start" ${chosen.size>=2?'':'disabled'} onclick="window.__runSelected()">Start session<br>Siri, Start Physio</button>
-      <button class="sec" onclick="render()">Back</button>`;
+function chooseExercises(){
+  const sessions=Object.values(SESSIONS).filter(session=>!session.archived);
+  const listed=new Set();
+  app.innerHTML=topbar('Choose exercises','') + `
+    <div class="scroll" id="exercise-picker">
+      <h1>Pick your exercises</h1>
+      <p class="lede">Choose at least two exercises from Home, Gym or both.</p>
+      ${sessions.map(session=>`<div class="card"><h2>${session.title}</h2>
+        ${session.order.filter(id=>!listed.has(id)).map(id=>{
+          listed.add(id);
+          return `<label class="chk"><input type="checkbox" value="${id}"><span class="nm">${EXERCISES[id].name}</span></label>`;
+        }).join('')}
+      </div>`).join('')}
+    </div>
+    <button class="big watch-start" id="start-selected" disabled>Start session<br>Siri, Start Physio</button>
+    <button class="sec" onclick="render()">Back</button>`;
+  const picker=document.getElementById('exercise-picker');
+  const startButton=document.getElementById('start-selected');
+  const selected=()=>Array.from(picker.querySelectorAll('input:checked'), input=>input.value);
+  picker.onchange=()=>{ startButton.disabled=selected().length<2; };
+  startButton.onclick=()=>{
+    const order=selected();
+    if(order.length>=2) start('custom', order);
   };
-  window.__toggleExercise=i=>{
-    const id=session.order[i];
-    chosen.has(id)?chosen.delete(id):chosen.add(id); draw();
-  };
-  window.__runSelected=()=>{if(chosen.size>=2) start(key,session.order.filter(id=>chosen.has(id)));};
-  draw();
 }
 
 function screenArchive(key){
@@ -343,7 +353,7 @@ function screenArchive(key){
       ${selected ? selected.order.map(id=>{
         const e=EXERCISES[id];
         return `<div class="card"><h2>${e.name}</h2><p class="clinical">${e.clinical}</p>
-          <p class="big-note">${e.sets} sets &middot; ${e.reps}${e.perSide?' each side':''}</p>
+          <p class="big-note">${e.sets} sets &middot; ${exerciseAmount(e)}${e.perSide?' each side':''}</p>
           ${e.band ? `<p class="big-note">${bandChip(e)} &middot; ${e.bandNote}</p>` : ''}
           ${(e.perSide ? ['Left', 'Right'] : ['']).map(side=>`
             ${side ? `<h3>${e.sideLabel || 'Working leg'}: ${side}</h3>` : ''}
@@ -356,7 +366,7 @@ function screenArchive(key){
 }
 
 function start(key, order){
-  if(!SESSIONS[key] || SESSIONS[key].archived) return;
+  if(key !== 'custom' && (!SESSIONS[key] || SESSIONS[key].archived)) return;
   sessionKey=key; startedAt=Date.now();
   steps=buildSteps(order || SESSIONS[key].order);
   idx=0; lockScreen(); render();
@@ -376,7 +386,7 @@ function screenSet(st){
   const exerciseCue=st.exerciseStart
     ? e.name + '. ' + (e.band ? BANDS[e.band].label + ', ' + e.bandNote.toLowerCase() + '. ' : '')
     : '';
-  say(exerciseCue + (st.side ? `${st.side} side. ` : '') + `Set ${st.setNo} of ${e.sets}.`);
+  say(exerciseCue + (st.side ? `${e.sideLabel || 'Side'}: ${st.side}. ` : '') + `Set ${st.setNo} of ${e.sets}.`);
 
   app.innerHTML = topbar(`${st.n} of ${st.total}`,'Leave') + `
     <div class="scroll">
@@ -385,15 +395,16 @@ function screenSet(st){
       ${st.side?`<div class="side">${e.sideLabel || 'Working leg'}</div><div class="sideval">${st.side.toUpperCase()}</div>`:''}
       <div class="metrics">
         <div class="metric"><div class="k">Set</div><div class="v">${st.setNo} / ${e.sets}</div></div>
-        <div class="metric"><div class="k">Reps</div><div class="v">${e.reps}</div></div>
+        <div class="metric"><div class="k">${e.holdSeconds?'Hold':'Reps'}</div><div class="v">${exerciseAmount(e)}</div></div>
       </div>
       <div class="card tappable" onclick="readSteps('${st.id}', '${st.side || ''}')">
-        <p class="kicker">${e.tempo}</p>
+        ${e.tempo?`<p class="kicker">${e.tempo}</p>`:''}
         <ol class="steps">${exerciseInstructions(e, st.side).map(s=>`<li>${s}</li>`).join('')}</ol>
         ${e.note?`<p class="big-note">${e.note}</p>`:''}
         <p class="readme">Tap to read aloud</p></div>
+      ${e.equipmentLink?`<a class="big-note" href="${e.equipmentLink}" target="_blank" rel="noopener">See a Smith machine photo</a>`:''}
     </div>
-    <button class="big" onclick="next()">Set done<small>tap when you have finished all ${e.reps}</small></button>`;
+    <button class="big" onclick="next()">${st.nextSide ? `Switch to ${st.nextSide.toLowerCase()}` : 'Set done'}<small>${st.sideWithinSet ? 'Tap when you have finished this side' : e.holdSeconds ? 'Tap when you have finished the set' : `Tap when you have finished all ${e.reps}`}</small></button>`;
 }
 
 /* ---------- B1 block ---------- */
@@ -497,7 +508,7 @@ function screenFinish(){
 
   app.innerHTML = topbar('Done','') + `
     <div class="scroll">
-      <h1>That&rsquo;s ${SESSIONS[sessionKey].title} finished.</h1>
+      <h1>That&rsquo;s ${sessionKey==='custom' ? 'your custom session' : SESSIONS[sessionKey].title} finished.</h1>
       <p class="lede">${mins?mins+' minutes. ':''}${nextSessionText()}.</p>
       <div class="card">
         <p class="kicker">Optional</p>
@@ -590,8 +601,8 @@ function screenSettings(){
       </div>
       <div class="card">
         <p class="kicker">Programme</p>
-        <div class="big-note">Rehab A and B alternate every other day.
-        All sets on one side before swapping. ${CONFIG.leadingLeg} leg leads.</div>
+        <div class="big-note">Rehab Home is scheduled every other day. Switch to Rehab Gym from the main screen.
+        In Rehab Gym, complete both legs to finish a set. ${CONFIG.leadingLeg} leg leads.</div>
         <button class="sec" onclick="screenArchive()">Archived programmes</button>
       </div>
     </div>
