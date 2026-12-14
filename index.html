@@ -28,9 +28,12 @@
   }
   #app{
     height:100%;display:flex;flex-direction:column;
+    height:100dvh;
     padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 14px);
   }
-  .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+  .home-actions{flex:none;display:grid;gap:9px;padding-top:12px;background:var(--bg)}
+  .home-actions button.sec{margin-top:0}
   .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;
        font-size:12px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;
        padding-bottom:16px;flex:none;min-height:20px}
@@ -136,7 +139,7 @@
 <body>
 <div id="app"></div>
 
-<script src="programme.js?v=30"></script>
+<script src="programme.js?v=31"></script>
 <script>
 /* =================== state =================== */
 const app = document.getElementById('app');
@@ -303,9 +306,11 @@ function screenToday(){
         <div class="exlist">${rows}</div>
       </div>
     </div>
-    <button class="big watch-start" onclick="start('${key}')">${upcoming.today ? 'Start session' : 'Start next session early'}<br>Siri, Start Physio</button>
-    <button class="sec" onclick="homeSessionOverride='${otherKey}'; screenToday()">Switch to ${SESSIONS[otherKey].title}</button>
-    <button class="sec" onclick="chooseExercises()">Choose exercises</button>`;
+    <footer class="home-actions">
+      <button class="big watch-start" onclick="start('${key}')">${upcoming.today ? 'Start session' : 'Start next session early'}<br>Siri, Start Physio</button>
+      <button class="sec" onclick="homeSessionOverride='${otherKey}'; screenToday()">Switch to ${SESSIONS[otherKey].title}</button>
+      <button class="sec" onclick="chooseExercises()">Choose exercises</button>
+    </footer>`;
 }
 
 function formatSessionDate(date){
