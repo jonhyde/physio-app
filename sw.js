@@ -1,8 +1,8 @@
 /* Cache-first service worker.
    BUMP THE VERSION whenever any cached file changes, or devices keep the old copy. */
-const CACHE = 'physio-v31';
+const CACHE = 'physio-v32';
 const ASSETS = [
-  './', './index.html', './programme.js?v=31',
+  './', './index.html', './programme.js?v=32',
   './manifest.webmanifest', './icon.svg',
   './voices.html', './test.html'
 ];
@@ -30,7 +30,7 @@ self.addEventListener('fetch', e => {
 
   if (e.request.mode === 'navigate') {
     e.respondWith(
-      fetch(e.request)
+      fetch(e.request, { cache: 'no-cache' })
         .then(res => {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {});

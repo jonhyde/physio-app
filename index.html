@@ -28,7 +28,7 @@
   }
   #app{
     height:100%;display:flex;flex-direction:column;
-    height:100dvh;
+    height:var(--standalone-height, 100dvh);
     padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 14px);
   }
   .scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
@@ -139,10 +139,21 @@
 <body>
 <div id="app"></div>
 
-<script src="programme.js?v=31"></script>
+<script src="programme.js?v=32"></script>
 <script>
 /* =================== state =================== */
 const app = document.getElementById('app');
+
+// The iPhone Home Screen app can report a viewport shorter than the display.
+if(navigator.standalone === true){
+  const sizeStandaloneApp=()=>{
+    const portrait=window.matchMedia('(orientation: portrait)').matches;
+    const height=portrait ? Math.max(window.innerHeight, window.screen.height) : window.innerHeight;
+    app.style.setProperty('--standalone-height', `${height}px`);
+  };
+  sizeStandaloneApp();
+  window.addEventListener('resize', sizeStandaloneApp);
+}
 const LS = {
   get:(k,d)=>{ try{ const v=localStorage.getItem('rehab.'+k); return v===null?d:JSON.parse(v);}catch(e){return d} },
   set:(k,v)=>{ try{ localStorage.setItem('rehab.'+k, JSON.stringify(v)); }catch(e){} }
@@ -636,7 +647,7 @@ function render(){
 const _quit=quit;
 window.quit=()=>{ if(!steps.length){ screenSettings(); } else { _quit(); } };
 
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).catch(()=>{});
 render();
 </script>
 </body>
