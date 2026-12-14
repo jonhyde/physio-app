@@ -458,7 +458,7 @@ Object.assign(EXERCISES, {
       const front = leg.toLowerCase();
       const rear = leg === 'Left' ? 'right' : 'left';
       return [
-        'For a barbell or Smith machine, set the bar across the back of your shoulders and grip it with both hands.',
+        'If you are using a dumbbell, hold it in one hand at your side. If you are using a barbell or Smith machine, set the bar across the back of your shoulders and grip it with both hands.',
         `Set your ${front} foot flat in front and your ${rear} foot behind, with your ${rear} heel raised. Keep your chest tall and most of your weight on your ${front} foot.`,
         `Bend both knees and lower slowly. Keep your ${front} knee lined up over your ${front} foot and your hips facing forward and centred.`,
         `Press through your ${front} heel to stand back up slowly. Keep both feet in place for the next rep.`
